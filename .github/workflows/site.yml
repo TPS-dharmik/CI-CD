@@ -1,0 +1,55 @@
+name: Check and publish website
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check and build homepage
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Download repository code
+        uses: actions/checkout@v6
+
+      - name: Check PHP syntax
+        run: php -l index.php
+
+      - name: Build the homepage
+        run: |
+          mkdir public
+          php index.php > public/index.html
+
+      - name: Check that the homepage has a heading
+        run: grep -Eq '<h1>[^<]+</h1>' public/index.html
+
+      - name: Save the website for deployment
+        if: github.event_name == 'push'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+
+  deploy:
+    name: Publish to GitHub Pages
+    if: github.event_name == 'push'
+    needs: check
+    runs-on: ubuntu-24.04
+
+    permissions:
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Publish the website
+        id: deployment
+        uses: actions/deploy-pages@v4
