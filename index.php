@@ -1,5 +1,5 @@
 <?php
-$heading = 'My first CI/CD website';
+$heading = 'Dharmik is learning CI/CD';
 ?>
 <!doctype html>
 <html lang="en">
