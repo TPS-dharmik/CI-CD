@@ -1,0 +1,3 @@
+[build]
+  command = "mkdir -p public && php -l index.php && php index.php > public/index.html"
+  publish = "public"
